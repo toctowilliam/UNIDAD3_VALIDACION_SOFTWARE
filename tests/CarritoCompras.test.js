@@ -49,3 +49,63 @@ describe('CarritoCompras - Ciclo 1 (RF-01 y RF-02)', () => {
         expect(carrito.calcularTotal()).toBe(0);
     });
 });
+
+describe('CarritoCompras - Ciclo 2 (RF-03 y RF-05)', () => {
+    let carrito;
+
+    beforeEach(() => {
+        carrito = new CarritoCompras();
+    });
+
+    it('debe aplicar un descuento válido del 20% sobre el subtotal', () => {
+        // Arrange
+        carrito.agregarProducto({ id: 1, nombre: 'Monitor', precio: 100, cantidad: 1 });
+
+        // Act
+        carrito.aplicarDescuento(20);
+
+        // Assert
+        expect(carrito.calcularTotal()).toBe(80);
+    });
+
+    it('debe permitir descuentos límite de 0% y 100% sin generar totales negativos', () => {
+        // Arrange
+        carrito.agregarProducto({ id: 1, nombre: 'Monitor', precio: 100, cantidad: 1 });
+
+        // Act & Assert (0%)
+        carrito.aplicarDescuento(0);
+        expect(carrito.calcularTotal()).toBe(100);
+
+        // Act & Assert (100%)
+        carrito.aplicarDescuento(100);
+        expect(carrito.calcularTotal()).toBe(0);
+    });
+
+    it('debe lanzar error al agregar un producto con precio negativo', () => {
+        // Act & Assert
+        expect(() =>
+            carrito.agregarProducto({ id: 1, nombre: 'Mouse', precio: -10, cantidad: 1 })
+        ).toThrow('El precio no puede ser negativo');
+    });
+
+    it('debe lanzar error al agregar un producto con cantidad 0 o negativa', () => {
+        // Act & Assert
+        expect(() =>
+            carrito.agregarProducto({ id: 1, nombre: 'Mouse', precio: 20, cantidad: 0 })
+        ).toThrow('La cantidad debe ser mayor que cero');
+
+        expect(() =>
+            carrito.agregarProducto({ id: 2, nombre: 'Teclado', precio: 30, cantidad: -2 })
+        ).toThrow('La cantidad debe ser mayor que cero');
+    });
+
+    it('debe lanzar error al aplicar un descuento menor a 0% o mayor a 100%', () => {
+        // Act & Assert
+        expect(() => carrito.aplicarDescuento(-5)).toThrow(
+            'El descuento debe estar entre 0 y 100'
+        );
+        expect(() => carrito.aplicarDescuento(120)).toThrow(
+            'El descuento debe estar entre 0 y 100'
+        );
+    });
+});
