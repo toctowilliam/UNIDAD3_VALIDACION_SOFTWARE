@@ -4,13 +4,23 @@ export class CarritoCompras {
     this.descuento = 0;
   }
 
-  agregarProducto(producto) {
+  validarProducto(producto) {
     if (producto.precio < 0) {
       throw new Error('El precio no puede ser negativo');
     }
     if (producto.cantidad <= 0) {
       throw new Error('La cantidad debe ser mayor que cero');
     }
+  }
+
+  validarDescuento(porcentaje) {
+    if (porcentaje < 0 || porcentaje > 100) {
+      throw new Error('El descuento debe estar entre 0 y 100');
+    }
+  }
+
+  agregarProducto(producto) {
+    this.validarProducto(producto);
 
     const productoExistente = this.productos.find((item) => item.id === producto.id);
 
@@ -27,9 +37,7 @@ export class CarritoCompras {
   }
 
   aplicarDescuento(porcentaje) {
-    if (porcentaje < 0 || porcentaje > 100) {
-      throw new Error('El descuento debe estar entre 0 y 100');
-    }
+    this.validarDescuento(porcentaje);
     this.descuento = porcentaje;
   }
 
@@ -43,7 +51,6 @@ export class CarritoCompras {
   calcularTotal() {
     const subtotal = this.calcularSubtotal();
     const montoDescuento = subtotal * (this.descuento / 100);
-    const total = subtotal - montoDescuento;
-    return total < 0 ? 0 : total;
+    return Math.max(0, subtotal - montoDescuento);
   }
 }
