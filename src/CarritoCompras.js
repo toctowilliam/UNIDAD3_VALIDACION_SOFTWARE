@@ -4,13 +4,17 @@ export class CarritoCompras {
     this.descuento = 0;
   }
 
+  validarCantidad(cantidad) {
+    if (cantidad <= 0) {
+      throw new Error('La cantidad debe ser mayor que cero');
+    }
+  }
+
   validarProducto(producto) {
     if (producto.precio < 0) {
       throw new Error('El precio no puede ser negativo');
     }
-    if (producto.cantidad <= 0) {
-      throw new Error('La cantidad debe ser mayor que cero');
-    }
+    this.validarCantidad(producto.cantidad);
   }
 
   validarDescuento(porcentaje) {
@@ -19,10 +23,14 @@ export class CarritoCompras {
     }
   }
 
+  buscarProductoPorId(id) {
+    return this.productos.find((item) => item.id === id);
+  }
+
   agregarProducto(producto) {
     this.validarProducto(producto);
 
-    const productoExistente = this.productos.find((item) => item.id === producto.id);
+    const productoExistente = this.buscarProductoPorId(producto.id);
 
     if (productoExistente) {
       productoExistente.cantidad += producto.cantidad;
@@ -42,11 +50,9 @@ export class CarritoCompras {
   }
 
   actualizarCantidad(id, nuevaCantidad) {
-    if (nuevaCantidad <= 0) {
-      throw new Error('La cantidad debe ser mayor que cero');
-    }
+    this.validarCantidad(nuevaCantidad);
 
-    const productoExistente = this.productos.find((item) => item.id === id);
+    const productoExistente = this.buscarProductoPorId(id);
 
     if (!productoExistente) {
       throw new Error('Producto no encontrado');
@@ -56,13 +62,13 @@ export class CarritoCompras {
   }
 
   eliminarProducto(id) {
-    const indice = this.productos.findIndex((item) => item.id === id);
+    const productoExistente = this.buscarProductoPorId(id);
 
-    if (indice === -1) {
+    if (!productoExistente) {
       throw new Error('Producto no encontrado');
     }
 
-    this.productos.splice(indice, 1);
+    this.productos = this.productos.filter((item) => item.id !== id);
   }
 
   calcularSubtotal() {
