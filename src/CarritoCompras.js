@@ -41,6 +41,30 @@ export class CarritoCompras {
     this.descuento = porcentaje;
   }
 
+  actualizarCantidad(id, nuevaCantidad) {
+    if (nuevaCantidad <= 0) {
+      throw new Error('La cantidad debe ser mayor que cero');
+    }
+
+    const productoExistente = this.productos.find((item) => item.id === id);
+
+    if (!productoExistente) {
+      throw new Error('Producto no encontrado');
+    }
+
+    productoExistente.cantidad = nuevaCantidad;
+  }
+
+  eliminarProducto(id) {
+    const indice = this.productos.findIndex((item) => item.id === id);
+
+    if (indice === -1) {
+      throw new Error('Producto no encontrado');
+    }
+
+    this.productos.splice(indice, 1);
+  }
+
   calcularSubtotal() {
     return this.productos.reduce(
       (acumulado, item) => acumulado + item.precio * item.cantidad,
