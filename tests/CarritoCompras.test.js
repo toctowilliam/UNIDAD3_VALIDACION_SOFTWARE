@@ -109,3 +109,52 @@ describe('CarritoCompras - Ciclo 2 (RF-03 y RF-05)', () => {
         );
     });
 });
+
+describe('CarritoCompras - Ciclo 3 (RF-04)', () => {
+    let carrito;
+
+    beforeEach(() => {
+        carrito = new CarritoCompras();
+        carrito.agregarProducto({ id: 1, nombre: 'Mouse', precio: 20, cantidad: 2 });
+        carrito.agregarProducto({ id: 2, nombre: 'Teclado', precio: 50, cantidad: 1 });
+    });
+
+    it('debe actualizar la cantidad de un producto existente y recalcular el total', () => {
+        // Act
+        carrito.actualizarCantidad(1, 5);
+
+        // Assert
+        const mouse = carrito.obtenerProductos().find((p) => p.id === 1);
+        expect(mouse.cantidad).toBe(5);
+        expect(carrito.calcularTotal()).toBe(150);
+    });
+
+    it('debe eliminar un producto del carrito por su ID', () => {
+        // Act
+        carrito.eliminarProducto(1);
+
+        // Assert
+        expect(carrito.obtenerProductos()).toHaveLength(1);
+        expect(carrito.calcularTotal()).toBe(50);
+    });
+
+    it('debe lanzar error al intentar actualizar un producto que no existe', () => {
+        // Act & Assert
+        expect(() => carrito.actualizarCantidad(99, 3)).toThrow('Producto no encontrado');
+    });
+
+    it('debe lanzar error al actualizar con una cantidad menor o igual a cero', () => {
+        // Act & Assert
+        expect(() => carrito.actualizarCantidad(1, 0)).toThrow(
+            'La cantidad debe ser mayor que cero'
+        );
+        expect(() => carrito.actualizarCantidad(1, -3)).toThrow(
+            'La cantidad debe ser mayor que cero'
+        );
+    });
+
+    it('debe lanzar error al intentar eliminar un producto que no existe', () => {
+        // Act & Assert
+        expect(() => carrito.eliminarProducto(99)).toThrow('Producto no encontrado');
+    });
+});
